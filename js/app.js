@@ -161,7 +161,6 @@ function fillEN(){
   ['articles','projects','publications','media','events','team','testimonials'].forEach(c=>(DB[c]||[]).forEach(o=>{
     const src=EN[c]&&EN[c][o.id];if(src)Object.entries(src).forEach(([k,v])=>{if(o[k]===undefined)o[k]=v})}));
   if(EN.site)Object.entries(EN.site).forEach(([k,v])=>{if(DB.site[k]===undefined)DB.site[k]=v});
-  Object.entries(FOOT).forEach(([k,v])=>{if(DB.site[k]===undefined)DB.site[k]=v});
 }
 /* ---------- textes anglais de démonstration : site, actualités, projets ---------- */
 const EN={
@@ -174,7 +173,6 @@ const EN={
   vision_en:"Resilient communities where everyone can work, learn and receive care with dignity, on regenerated lands.",
   history_en:"Founded in Kinshasa in April 2016 at the initiative of its founding members, the organisation amended its statutes and had them notarised in October 2020 to widen its fields of action and strengthen its governance.",
   values_en:"Solidarity|Acting with and for the most vulnerable.\nInclusion|Open to all, without distinction of race, sex or nationality.\nAwareness|Training, raising awareness and giving everyone the keys to their own empowerment.\nCommitment|Concrete everyday actions, measured and shared.\nTransparency|Accounts presented to the general assembly and to the authorities.",
-  address_en:"Avenue Wamba No. 4, Manenga district, Ngaliema municipality, Kinshasa, DRC",
   stats_en:"1,200|Direct beneficiaries (fictional)\n18,500|Trees planted (fictional)\n12|Fields of action\n6|Active programmes (fictional)"
  },
  articles:{
@@ -260,28 +258,14 @@ function header(){
  <button class="lang" data-act="lang" aria-label="${B('Switch to English','Passer en français')}">${S.lang==='fr'?'EN':'FR'}</button>
 </div></header>`;
 }
-// valeurs par défaut du pied de page (complétées au démarrage si absentes des données sauvegardées)
-const FOOT={footerLogo:'',
- footerSlogan:'Imprimons moins, plantons plus.',footerSlogan_en:'Print less, plant more.',
- footerNavTitle:'Navigation',footerNavTitle_en:'Navigation',
- footerNav:"À propos|apropos\nActualités|actualites\nPublications|publications\nContact|contact",footerNav_en:"About|apropos\nNews|actualites\nPublications|publications\nContact|contact",
- footerContactTitle:'Contact',footerContactTitle_en:'Contact',
- footerNewsTitle:'Newsletter',footerNewsTitle_en:'Newsletter',footerNewsText:'',footerNewsText_en:'',
- footerNewsPlaceholder:'Votre e-mail',footerNewsPlaceholder_en:'Your e-mail',footerNewsButton:'OK',footerNewsButton_en:'OK',
- footerCopy:'© 2026 Fomina-ongd. Tous droits réservés.',footerCopy_en:'© 2026 Fomina-ongd. All rights reserved.',
- footerCredit:'Powered by',footerCredit_en:'Powered by',footerCreditName:'Nkokwe digital solutions',footerCreditUrl:'https://nkokwedigsol.net/'};
 function footer(){
   const s=DB.site;
-  const navLinks=lines(tr(s,'footerNav')).map(l=>l.split('|').map(x=>x.trim())).filter(p=>p[0]&&p[1])
-    .map(([l,h])=>`<a href="#${esc(h)}">${esc(l)}</a>`).join('<br>');
-  const contact=[tr(s,'address'),s.phone1,s.phone2,s.email].filter(Boolean).map(esc).join('<br>');
-  const credit=s.footerCreditName?`${esc(tr(s,'footerCredit'))} <a href="${esc(s.footerCreditUrl||'#')}" target="_blank" rel="noopener">${esc(s.footerCreditName)}</a>`:'';
   return `<footer><div class="wrap fgrid4">
- <div><img class="logo" src="${esc(fileURL(s.footerLogo)||'images/logo.jpg')}" alt="Logo ${esc(s.orgShort)}"><b style="color:#fff;font-family:Fraunces,serif;display:block;margin-top:10px">${esc(s.orgShort)}</b><p class="small">${esc(tr(s,'motto'))}<br><em>${esc(tr(s,'footerSlogan'))}</em></p></div>
- <div><h4>${esc(tr(s,'footerNavTitle'))}</h4><p class="small">${navLinks}</p></div>
- <div><h4>${esc(tr(s,'footerContactTitle'))}</h4><p class="small">${contact}</p></div>
- <div><h4>${esc(tr(s,'footerNewsTitle'))}</h4>${tr(s,'footerNewsText')?`<p class="small">${esc(tr(s,'footerNewsText'))}</p>`:''}<form data-form="news" class="row"><input type="email" name="email" placeholder="${esc(tr(s,'footerNewsPlaceholder'))}" required aria-label="${esc(tr(s,'footerNewsPlaceholder'))}"><button class="btn sm">${esc(tr(s,'footerNewsButton'))}</button></form></div>
-</div><div class="wrap fine"><span>${esc(tr(s,'footerCopy'))}</span><span class="admin-link"> · <a href="#admin">${B('Espace admin','Admin area')}</a></span>${credit?` · ${credit}`:''}</div></footer>`;
+ <div>${LOGO}<b style="color:#fff;font-family:Fraunces,serif;display:block;margin-top:10px">${esc(s.orgShort)}</b><p class="small">${esc(tr(s,'motto'))}<br><em>${B('Imprimons moins, plantons plus.','Print less, plant more.')}</em></p></div>
+ <div><h4>${B('Navigation','Navigation')}</h4><p class="small"><a href="#apropos">${B('À propos','About')}</a><br><a href="#actualites">${B('Actualités','News')}</a><br><a href="#publications">${B('Publications','Publications')}</a><br><a href="#contact">Contact</a></p></div>
+ <div><h4>Contact</h4><p class="small">${esc(tr(s,'address'))}<br>${esc(s.phone1)}</p></div>
+ <div><h4>${B('Newsletter','Newsletter')}</h4><form data-form="news" class="row"><input type="email" name="email" placeholder="${B('Votre e-mail','Your e-mail')}" required aria-label="${B('E-mail newsletter','Newsletter e-mail')}"><button class="btn sm">OK</button></form></div>
+</div><div class="wrap fine">© ${new Date().getFullYear()} ${esc(s.orgShort)} · ${B('© 2026 Fomina-ongd. Tous droits réservés.','© 2026 Fomina-ongd. All rights reserved.')} · Powered by <a href="https://nkokwedigsol.net/" target="_blank" rel="noopener">Nkokwe digital solutions</a></div></footer>`;
 }
 function render(){
   document.documentElement.lang=S.lang;
@@ -554,7 +538,7 @@ function cell(k,o,c){
 }
 function crudView(k){
   const sc=SCHEMA[k],list=DB[k]||[];
-  const rows=list.map(o=>`<tr>${sc.cols.map(c=>`<td data-label="${esc(LBL[c]||c)}">${cell(k,o,c)}</td>`).join('')}<td class="acts"><button class="btn sm alt" data-act="edit" data-col="${k}" data-id="${esc(o.id)}">Modifier</button> <button class="btn sm del" data-act="del" data-col="${k}" data-id="${esc(o.id)}">Supprimer</button></td></tr>`).join('');
+  const rows=list.map(o=>`<tr>${sc.cols.map(c=>`<td>${cell(k,o,c)}</td>`).join('')}<td class="acts"><button class="btn sm alt" data-act="edit" data-col="${k}" data-id="${esc(o.id)}">Modifier</button> <button class="btn sm del" data-act="del" data-col="${k}" data-id="${esc(o.id)}">Supprimer</button></td></tr>`).join('');
   return `<div class="head"><h2>${sc.t}</h2><button class="btn" data-act="new" data-col="${k}">+ Ajouter</button></div>
 <p class="muted small">${list.length} élément(s). Les modifications sont enregistrées dans le journal.</p>
 <div class="tablewrap"><table><thead><tr>${sc.cols.map(c=>`<th>${LBL[c]||c}</th>`).join('')}<th></th></tr></thead><tbody>${rows||`<tr><td colspan="${sc.cols.length+1}">Aucun élément.</td></tr>`}</tbody></table></div>`;
@@ -609,7 +593,7 @@ function siteView(){
  <div class="row end" style="margin-top:16px"><button class="btn">Enregistrer les paramètres</button></div><span class="note"></span></form>`;
 }
 function auditView(){
-  const rows=DB.audit.map(a=>`<tr><td data-label="Date">${new Date(a.at).toLocaleString(loc())}</td><td data-label="Utilisateur">${esc(a.user)}</td><td data-label="Action">${esc(a.action)}</td><td data-label="Section">${esc(SCHEMA[a.col]?SCHEMA[a.col].t:(a.col||''))}</td><td data-label="Détail">${esc(a.label)}</td></tr>`).join('');
+  const rows=DB.audit.map(a=>`<tr><td>${new Date(a.at).toLocaleString(loc())}</td><td>${esc(a.user)}</td><td>${esc(a.action)}</td><td>${esc(SCHEMA[a.col]?SCHEMA[a.col].t:(a.col||''))}</td><td>${esc(a.label)}</td></tr>`).join('');
   return `<div class="head"><h2>Journal d'activité</h2></div>
 <p class="muted small">Qui a modifié quoi, et quand.</p>
 <div class="tablewrap"><table><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Section</th><th>Détail</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Aucune activité.</td></tr>'}</tbody></table></div>`;
@@ -790,19 +774,6 @@ SITE_FIELDS.push(['projTitle','text','Titre de la section « Projets » sur l\'a
 SITE_FIELDS.push(['funKicker','text','Sur-titre du bloc « Le saviez-vous ? »'],['funKicker_en','text','Sur-titre du bloc (anglais)'],['funTitle','text','Titre du bloc'],['funTitle_en','text','Titre du bloc (anglais)'],['funText','textarea','Texte du bloc'],['funText_en','textarea','Texte du bloc (anglais)'],['funButton','text','Libellé du bouton'],['funButton_en','text','Libellé du bouton (anglais)'],['funLink','url','Lien du bouton (ex. #contact)'],['funImage','image','Image du bloc']);
 /* localisation de la page Contact : modifiable dans Paramètres du site */
 SITE_FIELDS.push(['address_en','text','Adresse (anglais)'],['mapLabel','text','Libellé sur la carte'],['mapLabel_en','text','Libellé sur la carte (anglais)'],['mapLat','text','Latitude (optionnel, pour le lien Google Maps)'],['mapLng','text','Longitude (optionnel, pour le lien Google Maps)'],['mapImage','image','Image de la carte (remplace le plan schématique, optionnel)']);
-/* pied de page : modifiable dans Paramètres du site */
-SITE_FIELDS.push(['footerLogo','image','Logo du pied de page (optionnel, sinon logo par défaut)'],
-['footerSlogan','text','Slogan du pied de page'],['footerSlogan_en','text','Slogan du pied de page (anglais)'],
-['footerNavTitle','text','Titre de la colonne de liens'],['footerNavTitle_en','text','Titre de la colonne de liens (anglais)'],
-['footerNav','textarea','Liens du pied de page (Libellé|page, une ligne par lien ; pages : accueil, apropos, actualites, publications, galerie, partenaires, contact)'],['footerNav_en','textarea','Liens du pied de page (anglais, même format)'],
-['footerContactTitle','text','Titre de la colonne contact'],['footerContactTitle_en','text','Titre de la colonne contact (anglais)'],
-['footerNewsTitle','text','Titre de la colonne newsletter'],['footerNewsTitle_en','text','Titre de la colonne newsletter (anglais)'],
-['footerNewsText','textarea','Texte d\'introduction de la newsletter (optionnel)'],['footerNewsText_en','textarea','Texte d\'introduction de la newsletter (anglais)'],
-['footerNewsPlaceholder','text','Texte d\'aide du champ e-mail'],['footerNewsPlaceholder_en','text','Texte d\'aide du champ e-mail (anglais)'],
-['footerNewsButton','text','Libellé du bouton newsletter'],['footerNewsButton_en','text','Libellé du bouton newsletter (anglais)'],
-['footerCopy','text','Ligne de copyright'],['footerCopy_en','text','Ligne de copyright (anglais)'],
-['footerCredit','text','Mention « réalisé par »'],['footerCredit_en','text','Mention « réalisé par » (anglais)'],
-['footerCreditName','text','Nom du réalisateur (vide = pas de mention)'],['footerCreditUrl','url','Lien du réalisateur']);
 /* ---------- form handlers ---------- */
 const F={
   search(f){const q=(new FormData(f).get('q')||'').trim();S.q=q;S.cat='';if(location.hash==='#actualites')render();else location.hash='#actualites'},
@@ -850,7 +821,7 @@ const F={
     let obj;
     try{obj=JSON.parse(new FormData(f).get('json')||'')}catch(e){return note(f,'JSON invalide.')}
     if(!obj||!obj.projects||!obj.articles)return note(f,'Sauvegarde non reconnue.');
-    DB={...seed(),...obj};fillEN();save();log('Restauration','site','Données restaurées');render();
+    DB={...seed(),...obj};save();log('Restauration','site','Données restaurées');render();
   }
 };
 
@@ -874,7 +845,7 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'close':closeModal();break;
     case 'lang':S.lang=S.lang==='fr'?'en':'fr';render();break;
-    case 'menu':S.menu=!S.menu;{const n=$('#nav'),b=document.querySelector('header.top .burger');if(n&&b){n.classList.toggle('open',S.menu);b.setAttribute('aria-expanded',String(S.menu))}else render()}break;
+    case 'menu':S.menu=!S.menu;render();break;
     case 'pcat':S.pcat=ds.v;render();break;
     case 'acat':S.cat=ds.v;render();break;
     case 'ptype':S.pubType=ds.v;render();break;
