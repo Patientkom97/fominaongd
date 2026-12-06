@@ -161,6 +161,7 @@ function fillEN(){
   ['articles','projects','publications','media','events','team','testimonials'].forEach(c=>(DB[c]||[]).forEach(o=>{
     const src=EN[c]&&EN[c][o.id];if(src)Object.entries(src).forEach(([k,v])=>{if(o[k]===undefined)o[k]=v})}));
   if(EN.site)Object.entries(EN.site).forEach(([k,v])=>{if(DB.site[k]===undefined)DB.site[k]=v});
+  Object.entries(FOOT).forEach(([k,v])=>{if(DB.site[k]===undefined)DB.site[k]=v});
 }
 /* ---------- textes anglais de démonstration : site, actualités, projets ---------- */
 const EN={
@@ -173,6 +174,7 @@ const EN={
   vision_en:"Resilient communities where everyone can work, learn and receive care with dignity, on regenerated lands.",
   history_en:"Founded in Kinshasa in April 2016 at the initiative of its founding members, the organisation amended its statutes and had them notarised in October 2020 to widen its fields of action and strengthen its governance.",
   values_en:"Solidarity|Acting with and for the most vulnerable.\nInclusion|Open to all, without distinction of race, sex or nationality.\nAwareness|Training, raising awareness and giving everyone the keys to their own empowerment.\nCommitment|Concrete everyday actions, measured and shared.\nTransparency|Accounts presented to the general assembly and to the authorities.",
+  address_en:"Avenue Wamba No. 4, Manenga district, Ngaliema municipality, Kinshasa, DRC",
   stats_en:"1,200|Direct beneficiaries (fictional)\n18,500|Trees planted (fictional)\n12|Fields of action\n6|Active programmes (fictional)"
  },
  articles:{
@@ -238,7 +240,7 @@ const digits=s=>String(s||'').replace(/\D/g,'');
 const nfmt=n=>Number(n||0).toLocaleString(loc());
 function notFound(msg){return `<section class="sec"><div class="wrap"><h2>${esc(msg)}</h2><a class="btn" href="#accueil">${B("Retour à l'accueil","Back to home")}</a></div></section>`}
 function shareLinks(title){const u=encodeURIComponent(location.href),t=encodeURIComponent(title);return [['WhatsApp',`https://wa.me/?text=${t}%20${u}`],['Facebook',`https://www.facebook.com/sharer/sharer.php?u=${u}`],['X',`https://twitter.com/intent/tweet?text=${t}&url=${u}`],['LinkedIn',`https://www.linkedin.com/sharing/share-offer/?url=${u}`]].map(([n,h])=>`<a class="btn sm alt" href="${h}" target="_blank" rel="noopener">${n}</a>`).join('')}
-function mapSVG(){return `<svg viewBox="0 0 480 320" class="map" role="img" aria-label="${B('Carte schématique du quartier','Schematic map of the neighbourhood')}"><rect width="480" height="320" fill="#e8efe6"/><path d="M0 200 Q120 170 240 210 T480 190" stroke="#9cc3dc" stroke-width="26" fill="none"/><g stroke="#fff" stroke-width="10" fill="none"><path d="M40 0 L60 320"/><path d="M200 0 L180 320"/><path d="M330 0 L350 320"/><path d="M0 90 L480 110"/><path d="M0 260 L480 240"/></g><rect x="90" y="110" width="50" height="40" fill="#cfd8cc"/><rect x="250" y="40" width="60" height="50" fill="#cfd8cc"/><circle cx="260" cy="150" r="22" fill="#b9d8b0"/><g transform="translate(360 120)"><path d="M0 -30 C12 -30 18 -20 18 -10 C18 6 0 22 0 22 C0 22 -18 6 -18 -10 C-18 -20 -12 -30 0 -30Z" fill="#c8962e"/><circle cy="-12" r="6" fill="#fff"/></g><text x="24" y="300" font-size="14" fill="#1d3557">Avenue Wamba n°4 · Ngaliema</text></svg>`}
+function mapSVG(label){return `<svg viewBox="0 0 480 320" class="map" role="img" aria-label="${B('Carte schématique du quartier','Schematic map of the neighbourhood')}"><rect width="480" height="320" fill="#e8efe6"/><path d="M0 200 Q120 170 240 210 T480 190" stroke="#9cc3dc" stroke-width="26" fill="none"/><g stroke="#fff" stroke-width="10" fill="none"><path d="M40 0 L60 320"/><path d="M200 0 L180 320"/><path d="M330 0 L350 320"/><path d="M0 90 L480 110"/><path d="M0 260 L480 240"/></g><rect x="90" y="110" width="50" height="40" fill="#cfd8cc"/><rect x="250" y="40" width="60" height="50" fill="#cfd8cc"/><circle cx="260" cy="150" r="22" fill="#b9d8b0"/><g transform="translate(360 120)"><path d="M0 -30 C12 -30 18 -20 18 -10 C18 6 0 22 0 22 C0 22 -18 6 -18 -10 C-18 -20 -12 -30 0 -30Z" fill="#c8962e"/><circle cy="-12" r="6" fill="#fff"/></g><text x="24" y="300" font-size="14" fill="#1d3557">${esc(label||"")}</text></svg>`}
 const LOGO=`<img class="logo" src="images/logo.jpg" alt="Logo FOMINA-ONGD">`;
 
 /* ---------- cartes ---------- */
@@ -258,14 +260,28 @@ function header(){
  <button class="lang" data-act="lang" aria-label="${B('Switch to English','Passer en français')}">${S.lang==='fr'?'EN':'FR'}</button>
 </div></header>`;
 }
+// valeurs par défaut du pied de page (complétées au démarrage si absentes des données sauvegardées)
+const FOOT={footerLogo:'',
+ footerSlogan:'Imprimons moins, plantons plus.',footerSlogan_en:'Print less, plant more.',
+ footerNavTitle:'Navigation',footerNavTitle_en:'Navigation',
+ footerNav:"À propos|apropos\nActualités|actualites\nPublications|publications\nContact|contact",footerNav_en:"About|apropos\nNews|actualites\nPublications|publications\nContact|contact",
+ footerContactTitle:'Contact',footerContactTitle_en:'Contact',
+ footerNewsTitle:'Newsletter',footerNewsTitle_en:'Newsletter',footerNewsText:'',footerNewsText_en:'',
+ footerNewsPlaceholder:'Votre e-mail',footerNewsPlaceholder_en:'Your e-mail',footerNewsButton:'OK',footerNewsButton_en:'OK',
+ footerCopy:'© 2026 Fomina-ongd. Tous droits réservés.',footerCopy_en:'© 2026 Fomina-ongd. All rights reserved.',
+ footerCredit:'Powered by',footerCredit_en:'Powered by',footerCreditName:'Nkokwe digital solutions',footerCreditUrl:'https://nkokwedigsol.net/'};
 function footer(){
   const s=DB.site;
+  const navLinks=lines(tr(s,'footerNav')).map(l=>l.split('|').map(x=>x.trim())).filter(p=>p[0]&&p[1])
+    .map(([l,h])=>`<a href="#${esc(h)}">${esc(l)}</a>`).join('<br>');
+  const contact=[tr(s,'address'),s.phone1,s.phone2,s.email].filter(Boolean).map(esc).join('<br>');
+  const credit=s.footerCreditName?`${esc(tr(s,'footerCredit'))} <a href="${esc(s.footerCreditUrl||'#')}" target="_blank" rel="noopener">${esc(s.footerCreditName)}</a>`:'';
   return `<footer><div class="wrap fgrid4">
- <div>${LOGO}<b style="color:#fff;font-family:Fraunces,serif;display:block;margin-top:10px">${esc(s.orgShort)}</b><p class="small">${esc(tr(s,'motto'))}<br><em>${B('Imprimons moins, plantons plus.','Print less, plant more.')}</em></p></div>
- <div><h4>${B('Navigation','Navigation')}</h4><p class="small"><a href="#apropos">${B('À propos','About')}</a><br><a href="#actualites">${B('Actualités','News')}</a><br><a href="#publications">${B('Publications','Publications')}</a><br><a href="#contact">Contact</a></p></div>
- <div><h4>Contact</h4><p class="small">${esc(tr(s,'address'))}<br>${esc(s.phone1)}</p></div>
- <div><h4>${B('Newsletter','Newsletter')}</h4><form data-form="news" class="row"><input type="email" name="email" placeholder="${B('Votre e-mail','Your e-mail')}" required aria-label="${B('E-mail newsletter','Newsletter e-mail')}"><button class="btn sm">OK</button></form></div>
-</div><div class="wrap fine">© ${new Date().getFullYear()} ${esc(s.orgShort)} · ${B('Contenu fictif de démonstration, à remplacer','Fictional demonstration content, to be replaced')} · <a href="#admin">${B('Espace admin','Admin area')}</a></div></footer>`;
+ <div><img class="logo" src="${esc(fileURL(s.footerLogo)||'images/logo.jpg')}" alt="Logo ${esc(s.orgShort)}"><b style="color:#fff;font-family:Fraunces,serif;display:block;margin-top:10px">${esc(s.orgShort)}</b><p class="small">${esc(tr(s,'motto'))}<br><em>${esc(tr(s,'footerSlogan'))}</em></p></div>
+ <div><h4>${esc(tr(s,'footerNavTitle'))}</h4><p class="small">${navLinks}</p></div>
+ <div><h4>${esc(tr(s,'footerContactTitle'))}</h4><p class="small">${contact}</p></div>
+ <div><h4>${esc(tr(s,'footerNewsTitle'))}</h4>${tr(s,'footerNewsText')?`<p class="small">${esc(tr(s,'footerNewsText'))}</p>`:''}<form data-form="news" class="row"><input type="email" name="email" placeholder="${esc(tr(s,'footerNewsPlaceholder'))}" required aria-label="${esc(tr(s,'footerNewsPlaceholder'))}"><button class="btn sm">${esc(tr(s,'footerNewsButton'))}</button></form></div>
+</div><div class="wrap fine"><span>${esc(tr(s,'footerCopy'))}</span><span class="admin-link"> · <a href="#admin">${B('Espace admin','Admin area')}</a></span>${credit?` · ${credit}`:''}</div></footer>`;
 }
 function render(){
   document.documentElement.lang=S.lang;
@@ -426,7 +442,7 @@ function partnersView(){
 <section class="sec"><div class="wrap narrow" style="text-align:center"><h2>${B('Devenir partenaire','Become a partner')}</h2><p class="lead" style="margin:0 auto 20px">${B('Bailleurs, entreprises, institutions ou organisations de la société civile : construisons ensemble des solutions durables.','Donors, companies, institutions or civil society organisations: let us build lasting solutions together.')}</p><a class="btn or" href="#contact">${B('Nous écrire','Write to us')}</a></div></section>`;
 }
 function contactView(){
-  const s=DB.site,mq=encodeURIComponent(s.mapQuery||tr(s,'address')),wa=digits(s.whatsapp);
+  const s=DB.site,mq=encodeURIComponent((s.mapLat&&s.mapLng)?`${s.mapLat},${s.mapLng}`:(s.mapQuery||tr(s,'address'))),wa=digits(s.whatsapp);
   const soc=[['Facebook',s.facebook],['X',s.x],['LinkedIn',s.linkedin]].map(([n,u])=>u?`<a class="btn sm alt" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`:`<span class="pill gris">${n} : ${B('à compléter','to be completed')}</span>`).join(' ');
   return `${pageHead('Contact',B('Une question, un projet, un don ? Écrivez-nous.','A question, a project, a donation? Write to us.'))}
 <section class="sec"><div class="wrap split"><div>
@@ -443,7 +459,7 @@ function contactView(){
  ${wa?`<a class="btn" href="https://wa.me/${wa}" target="_blank" rel="noopener">${B('Écrire sur WhatsApp','Write on WhatsApp')}</a>`:''}
  <h3 style="margin-top:20px">${B('Réseaux sociaux','Social media')}</h3><div class="row">${soc}</div>
 </div></div></section>
-<section class="sec alt"><div class="wrap split"><div><h2>${B('Nous trouver','Find us')}</h2><p>${esc(tr(s,'address'))}</p><a class="btn alt" href="https://www.google.com/maps/search/?api=1&query=${mq}" target="_blank" rel="noopener">${B('Ouvrir dans Google Maps','Open in Google Maps')}</a></div>${mapSVG()}</div></section>
+<section class="sec alt"><div class="wrap split"><div><h2>${B('Nous trouver','Find us')}</h2><p>${esc(tr(s,'address'))}</p><a class="btn alt" href="https://www.google.com/maps/search/?api=1&query=${mq}" target="_blank" rel="noopener">${B('Ouvrir dans Google Maps','Open in Google Maps')}</a></div>${s.mapImage?`<img class="map" src="${esc(fileURL(s.mapImage))}" alt="${esc(tr(s,'mapLabel'))}">`:mapSVG(tr(s,'mapLabel')||tr(s,'address'))}</div></section>
 <section class="sec"><div class="wrap narrow"><h2>Newsletter</h2><form data-form="news" class="row"><input type="email" name="email" placeholder="${B('Votre e-mail','Your e-mail')}" required aria-label="${B('Adresse e-mail','E-mail address')}"><button class="btn">${B("S'abonner",'Subscribe')}</button></form></div></section>`;
 }
 const VIEWS={accueil:homeView,apropos:aboutView,actualites:newsView,publications:pubsView,galerie:galleryView,partenaires:partnersView,contact:contactView};
@@ -538,7 +554,7 @@ function cell(k,o,c){
 }
 function crudView(k){
   const sc=SCHEMA[k],list=DB[k]||[];
-  const rows=list.map(o=>`<tr>${sc.cols.map(c=>`<td>${cell(k,o,c)}</td>`).join('')}<td class="acts"><button class="btn sm alt" data-act="edit" data-col="${k}" data-id="${esc(o.id)}">Modifier</button> <button class="btn sm del" data-act="del" data-col="${k}" data-id="${esc(o.id)}">Supprimer</button></td></tr>`).join('');
+  const rows=list.map(o=>`<tr>${sc.cols.map(c=>`<td data-label="${esc(LBL[c]||c)}">${cell(k,o,c)}</td>`).join('')}<td class="acts"><button class="btn sm alt" data-act="edit" data-col="${k}" data-id="${esc(o.id)}">Modifier</button> <button class="btn sm del" data-act="del" data-col="${k}" data-id="${esc(o.id)}">Supprimer</button></td></tr>`).join('');
   return `<div class="head"><h2>${sc.t}</h2><button class="btn" data-act="new" data-col="${k}">+ Ajouter</button></div>
 <p class="muted small">${list.length} élément(s). Les modifications sont enregistrées dans le journal.</p>
 <div class="tablewrap"><table><thead><tr>${sc.cols.map(c=>`<th>${LBL[c]||c}</th>`).join('')}<th></th></tr></thead><tbody>${rows||`<tr><td colspan="${sc.cols.length+1}">Aucun élément.</td></tr>`}</tbody></table></div>`;
@@ -593,7 +609,7 @@ function siteView(){
  <div class="row end" style="margin-top:16px"><button class="btn">Enregistrer les paramètres</button></div><span class="note"></span></form>`;
 }
 function auditView(){
-  const rows=DB.audit.map(a=>`<tr><td>${new Date(a.at).toLocaleString(loc())}</td><td>${esc(a.user)}</td><td>${esc(a.action)}</td><td>${esc(SCHEMA[a.col]?SCHEMA[a.col].t:(a.col||''))}</td><td>${esc(a.label)}</td></tr>`).join('');
+  const rows=DB.audit.map(a=>`<tr><td data-label="Date">${new Date(a.at).toLocaleString(loc())}</td><td data-label="Utilisateur">${esc(a.user)}</td><td data-label="Action">${esc(a.action)}</td><td data-label="Section">${esc(SCHEMA[a.col]?SCHEMA[a.col].t:(a.col||''))}</td><td data-label="Détail">${esc(a.label)}</td></tr>`).join('');
   return `<div class="head"><h2>Journal d'activité</h2></div>
 <p class="muted small">Qui a modifié quoi, et quand.</p>
 <div class="tablewrap"><table><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Section</th><th>Détail</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Aucune activité.</td></tr>'}</tbody></table></div>`;
@@ -772,6 +788,21 @@ document.addEventListener('click',e=>{
 SITE_FIELDS.push(['projTitle','text','Titre de la section « Projets » sur l\'accueil'],['projTitle_en','text','Titre de la section « Projets » sur l\'accueil (anglais)']);
 /* bloc « Le saviez-vous ? » de l'accueil : modifiable dans Paramètres du site */
 SITE_FIELDS.push(['funKicker','text','Sur-titre du bloc « Le saviez-vous ? »'],['funKicker_en','text','Sur-titre du bloc (anglais)'],['funTitle','text','Titre du bloc'],['funTitle_en','text','Titre du bloc (anglais)'],['funText','textarea','Texte du bloc'],['funText_en','textarea','Texte du bloc (anglais)'],['funButton','text','Libellé du bouton'],['funButton_en','text','Libellé du bouton (anglais)'],['funLink','url','Lien du bouton (ex. #contact)'],['funImage','image','Image du bloc']);
+/* localisation de la page Contact : modifiable dans Paramètres du site */
+SITE_FIELDS.push(['address_en','text','Adresse (anglais)'],['mapLabel','text','Libellé sur la carte'],['mapLabel_en','text','Libellé sur la carte (anglais)'],['mapLat','text','Latitude (optionnel, pour le lien Google Maps)'],['mapLng','text','Longitude (optionnel, pour le lien Google Maps)'],['mapImage','image','Image de la carte (remplace le plan schématique, optionnel)']);
+/* pied de page : modifiable dans Paramètres du site */
+SITE_FIELDS.push(['footerLogo','image','Logo du pied de page (optionnel, sinon logo par défaut)'],
+['footerSlogan','text','Slogan du pied de page'],['footerSlogan_en','text','Slogan du pied de page (anglais)'],
+['footerNavTitle','text','Titre de la colonne de liens'],['footerNavTitle_en','text','Titre de la colonne de liens (anglais)'],
+['footerNav','textarea','Liens du pied de page (Libellé|page, une ligne par lien ; pages : accueil, apropos, actualites, publications, galerie, partenaires, contact)'],['footerNav_en','textarea','Liens du pied de page (anglais, même format)'],
+['footerContactTitle','text','Titre de la colonne contact'],['footerContactTitle_en','text','Titre de la colonne contact (anglais)'],
+['footerNewsTitle','text','Titre de la colonne newsletter'],['footerNewsTitle_en','text','Titre de la colonne newsletter (anglais)'],
+['footerNewsText','textarea','Texte d\'introduction de la newsletter (optionnel)'],['footerNewsText_en','textarea','Texte d\'introduction de la newsletter (anglais)'],
+['footerNewsPlaceholder','text','Texte d\'aide du champ e-mail'],['footerNewsPlaceholder_en','text','Texte d\'aide du champ e-mail (anglais)'],
+['footerNewsButton','text','Libellé du bouton newsletter'],['footerNewsButton_en','text','Libellé du bouton newsletter (anglais)'],
+['footerCopy','text','Ligne de copyright'],['footerCopy_en','text','Ligne de copyright (anglais)'],
+['footerCredit','text','Mention « réalisé par »'],['footerCredit_en','text','Mention « réalisé par » (anglais)'],
+['footerCreditName','text','Nom du réalisateur (vide = pas de mention)'],['footerCreditUrl','url','Lien du réalisateur']);
 /* ---------- form handlers ---------- */
 const F={
   search(f){const q=(new FormData(f).get('q')||'').trim();S.q=q;S.cat='';if(location.hash==='#actualites')render();else location.hash='#actualites'},
@@ -819,7 +850,7 @@ const F={
     let obj;
     try{obj=JSON.parse(new FormData(f).get('json')||'')}catch(e){return note(f,'JSON invalide.')}
     if(!obj||!obj.projects||!obj.articles)return note(f,'Sauvegarde non reconnue.');
-    DB={...seed(),...obj};save();log('Restauration','site','Données restaurées');render();
+    DB={...seed(),...obj};fillEN();save();log('Restauration','site','Données restaurées');render();
   }
 };
 
@@ -843,7 +874,7 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'close':closeModal();break;
     case 'lang':S.lang=S.lang==='fr'?'en':'fr';render();break;
-    case 'menu':S.menu=!S.menu;render();break;
+    case 'menu':S.menu=!S.menu;{const n=$('#nav'),b=document.querySelector('header.top .burger');if(n&&b){n.classList.toggle('open',S.menu);b.setAttribute('aria-expanded',String(S.menu))}else render()}break;
     case 'pcat':S.pcat=ds.v;render();break;
     case 'acat':S.cat=ds.v;render();break;
     case 'ptype':S.pubType=ds.v;render();break;
